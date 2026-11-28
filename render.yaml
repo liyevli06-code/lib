@@ -1,0 +1,15 @@
+# Render Blueprint: API-ni yerləşdirir (New → Blueprint → bu repo)
+services:
+  - type: web
+    name: smartroute-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm run start:api
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      # Vercel saytının ünvanı (məs. https://lib-jh23.vercel.app). Boş qalsa, hər yerdən icazə verilir.
+      - key: CORS_ORIGIN
+        sync: false

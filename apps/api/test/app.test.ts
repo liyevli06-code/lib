@@ -3,16 +3,26 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/app';
 import { loadConfig } from '../src/config';
 import type { Dataset } from '../src/dataset';
-import { Geocoder } from '../src/geocode';
+import { PhotonProvider } from '../src/places/photon';
+import { PlacesService } from '../src/places/service';
 import { NoRealtimeProvider } from '../src/realtime';
 // YALNIZ TEST: uydurma şəbəkə
 import { testNetwork } from '../../../packages/core/test/fixture';
 
+/** YALNIZ TEST: Photon formatında uydurma cavab. */
 function fakeFetch(): typeof fetch {
   return (async () =>
-    new Response(JSON.stringify([{ display_name: 'Test ünvan', lat: '40.0', lon: '49.0', type: 'x' }]), {
-      status: 200,
-    })) as unknown as typeof fetch;
+    new Response(
+      JSON.stringify({
+        features: [
+          {
+            geometry: { coordinates: [49.85, 40.4] },
+            properties: { name: 'Test universiteti', osm_key: 'amenity', osm_value: 'university', osm_type: 'W', osm_id: 1, district: 'Test rayonu', city: 'Bakı' },
+          },
+        ],
+      }),
+      { status: 200 },
+    )) as unknown as typeof fetch;
 }
 
 async function make(withDataset: boolean) {
@@ -28,7 +38,7 @@ async function make(withDataset: boolean) {
   return buildApp({
     config: loadConfig({}),
     dataset,
-    geocoder: new Geocoder('http://geo.test', 'test', fakeFetch()),
+    places: new PlacesService(new PhotonProvider('http://geo.test', 'test', fakeFetch()), null, null),
     realtime: new NoRealtimeProvider(),
   });
 }
@@ -75,10 +85,13 @@ describe('API (dataset var)', () => {
     expect(res.json().stops[0].stop.id).toBe('A');
   });
 
-  it('geocode işləyir və qısa sorğunu rədd edir', async () => {
-    expect((await app.inject('/api/geocode?q=ab')).statusCode).toBe(400);
-    const ok = await app.inject('/api/geocode?q=28 May');
-    expect(ok.json().results[0].name).toBe('Test ünvan');
+  it('təkliflər: qısa sorğunu rədd edir, kateqoriya və ünvanla qaytarır', async () => {
+    expect((await app.inject('/api/places/suggest?q=a')).statusCode).toBe(400);
+    const ok = await app.inject('/api/places/suggest?q=test');
+    const first = ok.json().results[0];
+    expect(first.name).toBe('Test universiteti');
+    expect(first.category).toBe('university');
+    expect(first.address).toBe('Test rayonu, Bakı');
   });
 });
 

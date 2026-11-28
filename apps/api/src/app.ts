@@ -5,13 +5,13 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { Config } from './config';
 import type { Dataset } from './dataset';
-import type { Geocoder } from './geocode';
+import type { PlacesService } from './places/service';
 import type { RealtimeProvider } from './realtime';
 
 export interface AppDeps {
   config: Config;
   dataset: Dataset | null;
-  geocoder: Geocoder;
+  places: PlacesService;
   realtime: RealtimeProvider;
 }
 
@@ -43,7 +43,7 @@ const inArea = (p: { lat: number; lon: number }) =>
   p.lon <= SUPPORTED_AREA.maxLon;
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
-  const { config, dataset, geocoder, realtime } = deps;
+  const { config, dataset, places, realtime } = deps;
   const app = Fastify({ logger: false });
 
   await app.register(cors, { origin: config.corsOrigin });
@@ -71,26 +71,23 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     };
   });
 
-  app.get('/api/geocode', async (req, reply) => {
-    const q = z.string().trim().min(3).max(200).safeParse((req.query as { q?: string }).q);
-    if (!q.success) return reply.code(400).send({ error: 'bad_query', message: 'Ən azı 3 simvol daxil edin.' });
+  app.get('/api/places/suggest', async (req, reply) => {
+    const q = z.string().trim().min(2).max(120).safeParse((req.query as { q?: string }).q);
+    if (!q.success) return reply.code(400).send({ error: 'bad_query', message: 'Ən azı 2 simvol daxil edin.' });
     try {
-      return { results: await geocoder.search(q.data) };
+      reply.header('Cache-Control', 'public, max-age=300');
+      return { results: await places.suggest(q.data) };
     } catch {
-      return reply.code(502).send({ error: 'geocoder_unavailable', message: 'Ünvan axtarışı müvəqqəti əlçatan deyil.' });
+      return reply
+        .code(502)
+        .send({ error: 'geocoder_unavailable', message: 'Ünvan axtarışı müvəqqəti əlçatan deyil. Bir az sonra yenidən cəhd edin.' });
     }
   });
 
   app.get('/api/reverse', async (req, reply) => {
-    const p = z
-      .object({ lat: z.coerce.number(), lon: z.coerce.number() })
-      .safeParse(req.query);
+    const p = z.object({ lat: z.coerce.number(), lon: z.coerce.number() }).safeParse(req.query);
     if (!p.success) return reply.code(400).send({ error: 'bad_query' });
-    try {
-      return { name: await geocoder.reverse(p.data.lat, p.data.lon) };
-    } catch {
-      return { name: null };
-    }
+    return { name: await places.reverse(p.data.lat, p.data.lon) };
   });
 
   app.post('/api/route', async (req, reply) => {

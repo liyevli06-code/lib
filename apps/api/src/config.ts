@@ -6,8 +6,9 @@ export interface Config {
   datasetPath: string;
   changesPath: string;
   corsOrigin: string[] | boolean;
-  /** Nominatim üçün: istifadə siyasəti identifikasiya edən User-Agent tələb edir */
-  geocoderUrl: string;
+  /** Photon (əsas) və Nominatim (ehtiyat) ünvanları; istifadə siyasəti identifikasiya edən User-Agent tələb edir */
+  photonUrl: string;
+  nominatimUrl: string;
   geocoderUserAgent: string;
 }
 
@@ -20,7 +21,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     datasetPath,
     changesPath: env.CHANGES_PATH ?? datasetPath.replace(/network\.json$/, 'changes.json'),
     corsOrigin: env.CORS_ORIGIN ? env.CORS_ORIGIN.split(',') : true,
-    geocoderUrl: env.GEOCODER_URL ?? 'https://nominatim.openstreetmap.org',
+    photonUrl: env.PHOTON_URL ?? 'https://photon.komoot.io',
+    nominatimUrl: env.NOMINATIM_URL ?? 'https://nominatim.openstreetmap.org',
     geocoderUserAgent:
       env.GEOCODER_USER_AGENT ?? 'SmartRoute/0.1 (+https://github.com/liyevli06-code/lib)',
   };

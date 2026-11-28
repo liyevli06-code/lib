@@ -8,13 +8,19 @@ Heç bir nəqliyyat məlumatı uydurulmur. Mənbədə olmayan dəyər `null` olu
 | Məlumat | Mənbə | Status |
 |---|---|---|
 | Avtobus marşrutları, dayanacaqlar, yol xətti | OpenStreetMap (Overpass, `route=bus` relation-ları), ODbL | İşlədilir. Tamlığı və aktuallığı könüllü xəritəçilərdən asılıdır |
-| Ünvan axtarışı | Nominatim (OSM) | İşlədilir (proksi, keş, 1 sorğu/san). İstehsalda öz serverinizi verin |
+| Ünvan/məkan təklifləri (autocomplete) | Photon (OSM, əsas) + Nominatim (ehtiyat) | İşlədilir: Bakı sərhədinə məhdud, serverdə keş. Ictimai serverlər yüksək yük üçün deyil — öz serverinizi verin. Google Places yüksək keyfiyyət verər, lakin API açarı və ödəniş tələb edir (provayder interfeysi hazırdır, qoşulmayıb) |
 | Gediş haqqı | `data/fares.json` (əl ilə, hər qeyd mənbə URL-i ilə) | Hazırda boşdur → “məlumat yoxdur” |
 | Hərəkət cədvəli / interval | OSM `interval`, `opening_hours` etiketləri (varsa) | Rəsmi cədvəl açıq yayımlanmır |
 | Real vaxt GPS | Rəsmi açıq/lisenziyalı API təsdiqlənməyib | `RealtimeProvider` interfeysi hazırdır, provayder qoşulmayıb |
 | Əlçatanlıq | OSM `wheelchair` etiketi (varsa) | Əhatə azdır; olmayanda filtr izah verir |
 
 Qeyd: AYNA-nın “Map AYNA” xəritəsi marşrut xətlərini göstərir, lakin rəsmi GTFS/açıq API və lisenziya tapılmayıb. İcazə alındıqda `packages/pipeline`-a yeni mənbə adapteri əlavə etmək kifayətdir.
+
+## Ünvan axtarışı (autocomplete)
+- `GET /api/places/suggest?q=` (≥2 simvol): Photon `bbox` ilə Bakıya məhdudlaşdırılır və Bakı mərkəzinə üstünlük verilir; OSM etiketləri kateqoriyaya çevrilir (universitet, metro, ticarət mərkəzi, küçə, dayanacaq və s.).
+- Photon boş qaytarsa (kiril sorğuda) və ya xəta versə ehtiyat Nominatim (1 sorğu/san) işə düşür. Server keşi (1 saat) və eyni sorğunun birləşdirilməsi var; brauzerdə LRU keş.
+- Dil: nəticə adları Photon-un `default` rejimində (yerli ad, əsasən azərbaycanca) qayıdır. Ingilis və rus yazılışlarının tapılması OSM-də həmin dildə ad olmasından asılıdır; kiril sorğular üçün Nominatim ehtiyatı var. Tam çoxdilli keyfiyyət üçün Google Places daha güclüdür.
+- UI: 300 ms debounce, əvvəlki sorğunun ləğvi, ↑↓ Enter Esc, ARIA combobox, son axtarılanlar (cihazda), “Hazırkı yerim”.
 
 ## Komponentlər
 

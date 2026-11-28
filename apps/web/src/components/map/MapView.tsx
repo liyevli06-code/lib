@@ -142,6 +142,8 @@ export function MapView({ from, to, itinerary, routeShapes, nearby, focus, pickM
       );
     } else if (from && !to && !itinerary) {
       map.flyTo({ center: [from.lon, from.lat], zoom: 15, duration: 600 });
+    } else if (to && !from && !itinerary) {
+      map.flyTo({ center: [to.lon, to.lat], zoom: 15, duration: 600 });
     }
   }, [from, to, itinerary, ready]);
 

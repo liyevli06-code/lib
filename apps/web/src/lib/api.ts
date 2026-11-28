@@ -1,4 +1,4 @@
-import type { Route, SearchResult, Stop } from '@smartroute/core/types';
+import type { PlaceSuggestion, Route, SearchResult, Stop } from '@smartroute/core/types';
 
 const BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? '';
 
@@ -16,27 +16,26 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${BASE}${path}`, init);
-  } catch {
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError') throw e;
     throw new ApiError('Serverə qoşulmaq mümkün olmadı. İnternet bağlantısını yoxlayın.', 'network', 0);
   }
   const body = (await res.json().catch(() => null)) as
     | (T & { error?: string; message?: string })
     | null;
   if (!res.ok) {
+    // JSON olmayan cavab: adətən API ünvanı (VITE_API_BASE) qurulmayıb və ya server işləmir
+    const apiMissing = body === null && (res.status === 404 || res.status >= 500);
     throw new ApiError(
-      body?.message ?? 'Gözlənilməz xəta baş verdi.',
-      body?.error ?? 'unknown',
+      body?.message ??
+        (apiMissing
+          ? 'Server (API) tapılmadı. Sayt administratoru API ünvanını (VITE_API_BASE) yoxlamalıdır.'
+          : 'Gözlənilməz xəta baş verdi.'),
+      body?.error ?? (apiMissing ? 'api_unreachable' : 'unknown'),
       res.status,
     );
   }
   return body as T;
-}
-
-export interface GeoResult {
-  name: string;
-  lat: number;
-  lon: number;
-  kind: string | null;
 }
 
 export interface MetaResponse {
@@ -77,8 +76,10 @@ export interface NearbyStop {
 
 export const api = {
   meta: () => request<MetaResponse>('/api/meta'),
-  geocode: (q: string) =>
-    request<{ results: GeoResult[] }>(`/api/geocode?q=${encodeURIComponent(q)}`).then((r) => r.results),
+  suggest: (q: string, signal?: AbortSignal) =>
+    request<{ results: PlaceSuggestion[] }>(`/api/places/suggest?q=${encodeURIComponent(q)}`, { signal }).then(
+      (r) => r.results,
+    ),
   reverse: (lat: number, lon: number) =>
     request<{ name: string | null }>(`/api/reverse?lat=${lat}&lon=${lon}`).then((r) => r.name),
   route: (body: {

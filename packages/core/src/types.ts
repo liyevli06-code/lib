@@ -140,3 +140,33 @@ export interface SearchResult {
   /** Məlumat çatışmazlığı və s. haqqında izahlar */
   notes: string[];
 }
+
+/** Ünvan axtarışı təklifi (autocomplete). */
+export type PlaceCategory =
+  | 'university'
+  | 'school'
+  | 'metro'
+  | 'bus_stop'
+  | 'train'
+  | 'airport'
+  | 'mall'
+  | 'street'
+  | 'hospital'
+  | 'park'
+  | 'hotel'
+  | 'food'
+  | 'government'
+  | 'landmark'
+  | 'building'
+  | 'place';
+
+export interface PlaceSuggestion {
+  id: string;
+  name: string;
+  /** Tam ünvan (küçə, rayon, şəhər) — ad təkrarlanmır */
+  address: string;
+  category: PlaceCategory;
+  categoryLabel: string;
+  lat: number;
+  lon: number;
+}

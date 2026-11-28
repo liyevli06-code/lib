@@ -1,7 +1,9 @@
 import { buildApp } from './app';
 import { loadConfig } from './config';
 import { loadDataset } from './dataset';
-import { Geocoder } from './geocode';
+import { NominatimProvider } from './places/nominatim';
+import { PhotonProvider } from './places/photon';
+import { PlacesService } from './places/service';
 import { NoRealtimeProvider } from './realtime';
 
 const config = loadConfig();
@@ -17,10 +19,12 @@ if (!dataset) {
   console.log(`[smartroute] Dataset: ${m.counts.routes} marşrut, ${m.counts.stops} dayanacaq (${m.generatedAt})`);
 }
 
+const photon = new PhotonProvider(config.photonUrl, config.geocoderUserAgent);
+
 const app = await buildApp({
   config,
   dataset,
-  geocoder: new Geocoder(config.geocoderUrl, config.geocoderUserAgent),
+  places: new PlacesService(photon, new NominatimProvider(config.nominatimUrl, config.geocoderUserAgent), photon),
   realtime: new NoRealtimeProvider(),
 });
 

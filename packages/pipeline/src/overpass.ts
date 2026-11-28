@@ -26,20 +26,49 @@ export interface OverpassResponse {
   elements: OverpassElement[];
 }
 
+/** İctimai Overpass güzgüləri; biri işləməsə növbətisi yoxlanılır. */
+export const OVERPASS_ENDPOINTS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+];
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 export async function fetchOverpass(
-  url = process.env.OVERPASS_URL ?? 'https://overpass-api.de/api/interpreter',
+  endpoints: string[] = process.env.OVERPASS_URL ? [process.env.OVERPASS_URL] : OVERPASS_ENDPOINTS,
   query = buildQuery(),
+  fetchImpl: typeof fetch = fetch,
+  retryDelayMs = 5000,
 ): Promise<OverpassResponse> {
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      'User-Agent': 'SmartRoute-data-pipeline/0.1 (https://github.com/liyevli06-code/lib)',
-    },
-    body: new URLSearchParams({ data: query }),
-  });
-  if (!res.ok) {
-    throw new Error(`Overpass ${res.status} ${res.statusText}`);
+  const errors: string[] = [];
+  for (const url of endpoints) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const res = await fetchImpl(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'User-Agent': 'SmartRoute-data-pipeline/0.1 (https://github.com/liyevli06-code/lib)',
+          },
+          body: new URLSearchParams({ data: query }),
+          signal: AbortSignal.timeout(330_000),
+        });
+        if (res.ok) {
+          const body = (await res.json()) as OverpassResponse;
+          if (Array.isArray(body.elements)) return body;
+          errors.push(`${url}: gözlənilməz cavab formatı`);
+        } else {
+          errors.push(`${url}: HTTP ${res.status}`);
+        }
+      } catch (e) {
+        const cause = (e as { cause?: { code?: string } }).cause?.code;
+        errors.push(`${url}: ${cause ?? (e as Error).message}`);
+      }
+      console.warn(`[overpass] ${errors[errors.length - 1]} (cəhd ${attempt}/2)`);
+      if (attempt < 2) await sleep(retryDelayMs);
+    }
   }
-  return (await res.json()) as OverpassResponse;
+  throw new Error(`Overpass əlçatan deyil:\n${errors.join('\n')}`);
 }

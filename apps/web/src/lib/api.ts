@@ -18,7 +18,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     res = await fetch(`${BASE}${path}`, init);
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') throw e;
-    throw new ApiError('Serverə qoşulmaq mümkün olmadı. İnternet bağlantısını yoxlayın.', 'network', 0);
+    throw new ApiError(`Serverə qoşulmaq mümkün olmadı (${BASE || 'API ünvanı təyin edilməyib'}). İnternet bağlantısını və ya CORS parametrini yoxlayın.`, 'network', 0);
   }
   const body = (await res.json().catch(() => null)) as
     | (T & { error?: string; message?: string })
@@ -29,7 +29,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(
       body?.message ??
         (apiMissing
-          ? 'Server (API) tapılmadı. Sayt administratoru API ünvanını (VITE_API_BASE) yoxlamalıdır.'
+          ? `Server (API) tapılmadı. İşlədilən API ünvanı: ${BASE || 'təyin edilməyib (VITE_API_BASE boşdur)'} · status ${res.status}`
           : 'Gözlənilməz xəta baş verdi.'),
       body?.error ?? (apiMissing ? 'api_unreachable' : 'unknown'),
       res.status,

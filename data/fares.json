@@ -1,0 +1,4 @@
+{
+  "_comment": "Yalnız rəsmi/yoxlanıla bilən mənbəsi olan gediş haqları. Açar: avtobus nömrəsi (OSM ref). Mənbəsi (source URL) olmayan qeyd qəbul edilmir. Boş qalırsa, bütün haqlar 'məlumat yoxdur' göstərilir.",
+  "routes": {}
+}

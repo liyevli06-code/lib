@@ -1,0 +1,99 @@
+import type { Route, SearchResult, Stop } from '@smartroute/core/types';
+
+const BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? '';
+
+export class ApiError extends Error {
+  code: string;
+  status: number;
+  constructor(message: string, code: string, status: number) {
+    super(message);
+    this.code = code;
+    this.status = status;
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}`, init);
+  } catch {
+    throw new ApiError('Serverə qoşulmaq mümkün olmadı. İnternet bağlantısını yoxlayın.', 'network', 0);
+  }
+  const body = (await res.json().catch(() => null)) as
+    | (T & { error?: string; message?: string })
+    | null;
+  if (!res.ok) {
+    throw new ApiError(
+      body?.message ?? 'Gözlənilməz xəta baş verdi.',
+      body?.error ?? 'unknown',
+      res.status,
+    );
+  }
+  return body as T;
+}
+
+export interface GeoResult {
+  name: string;
+  lat: number;
+  lon: number;
+  kind: string | null;
+}
+
+export interface MetaResponse {
+  city: string;
+  generatedAt: string;
+  ageDays: number;
+  sources: { name: string; url: string; license: string }[];
+  counts: { stops: number; routes: number };
+  coverage: {
+    routesWithFare: number;
+    routesWithSchedule: number;
+    routesWithShape: number;
+    stopsWithWheelchair: number;
+    stopsWithName: number;
+  };
+  changes: {
+    generatedAt: string;
+    previousGeneratedAt: string | null;
+    added: { id: string; ref: string }[];
+    removed: { id: string; ref: string }[];
+    changed: { id: string; ref: string; reason: string }[];
+  } | null;
+  realtime: { available: boolean; reason?: string };
+}
+
+export interface NearbyStop {
+  stop: Stop;
+  distM: number;
+  routes: {
+    id: string;
+    ref: string;
+    from: string | null;
+    to: string | null;
+    intervalMin: number | null;
+    openingHours: string | null;
+  }[];
+}
+
+export const api = {
+  meta: () => request<MetaResponse>('/api/meta'),
+  geocode: (q: string) =>
+    request<{ results: GeoResult[] }>(`/api/geocode?q=${encodeURIComponent(q)}`).then((r) => r.results),
+  reverse: (lat: number, lon: number) =>
+    request<{ name: string | null }>(`/api/reverse?lat=${lat}&lon=${lon}`).then((r) => r.name),
+  route: (body: {
+    from: { lat: number; lon: number; name?: string | null };
+    to: { lat: number; lon: number; name?: string | null };
+    accessibleOnly?: boolean;
+  }) =>
+    request<SearchResult>('/api/route', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  nearby: (lat: number, lon: number, radius = 500) =>
+    request<{ stops: NearbyStop[] }>(`/api/stops/nearby?lat=${lat}&lon=${lon}&radius=${radius}`).then(
+      (r) => r.stops,
+    ),
+  routeDetail: (id: string) => request<Route>(`/api/routes/${encodeURIComponent(id)}`),
+};

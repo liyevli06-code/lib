@@ -1,0 +1,27 @@
+import { fileURLToPath } from 'node:url';
+
+export interface Config {
+  port: number;
+  host: string;
+  datasetPath: string;
+  changesPath: string;
+  corsOrigin: string[] | boolean;
+  /** Nominatim üçün: istifadə siyasəti identifikasiya edən User-Agent tələb edir */
+  geocoderUrl: string;
+  geocoderUserAgent: string;
+}
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const defaultDataset = fileURLToPath(new URL('../../../data/network.json', import.meta.url));
+  const datasetPath = env.DATASET_PATH ?? defaultDataset;
+  return {
+    port: Number(env.PORT ?? 8787),
+    host: env.HOST ?? '0.0.0.0',
+    datasetPath,
+    changesPath: env.CHANGES_PATH ?? datasetPath.replace(/network\.json$/, 'changes.json'),
+    corsOrigin: env.CORS_ORIGIN ? env.CORS_ORIGIN.split(',') : true,
+    geocoderUrl: env.GEOCODER_URL ?? 'https://nominatim.openstreetmap.org',
+    geocoderUserAgent:
+      env.GEOCODER_USER_AGENT ?? 'SmartRoute/0.1 (+https://github.com/liyevli06-code/lib)',
+  };
+}

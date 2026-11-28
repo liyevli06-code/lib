@@ -1,0 +1,23 @@
+{
+  "name": "smartroute",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SmartRoute — Bakı üçün ağıllı ictimai nəqliyyat naviqatoru",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w @smartroute/web",
+    "dev:api": "npm run dev -w @smartroute/api",
+    "build": "npm run build -w @smartroute/web",
+    "start:api": "npm run start -w @smartroute/api",
+    "data:build": "npm run build:data -w @smartroute/pipeline",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

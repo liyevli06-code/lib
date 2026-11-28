@@ -1,0 +1,11 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.vite
+coverage
+# Real dataset is produced by `npm run data:build` (CI commits it explicitly).
+data/raw/

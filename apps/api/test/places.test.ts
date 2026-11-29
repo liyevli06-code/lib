@@ -80,3 +80,32 @@ describe('PlacesService', () => {
     await expect(svc.suggest('test')).rejects.toBeTruthy();
   });
 });
+
+describe('queryVariants / ingilis sorğu', () => {
+  it('ingilis sözləri azərbaycanca variantlara çevirir', async () => {
+    const { queryVariants } = await import('../src/places/query-variants');
+    expect(queryVariants('Baku Business University')).toContain('bakı biznes universiteti');
+    expect(queryVariants('baku airport')).toContain('bakı hava limanı');
+    expect(queryVariants('Bakı Biznes Universiteti')).toEqual([]);
+  });
+
+  it('birinci sorğu boşdursa azərbaycanca variantla tapır (Photon 2-ci sorğu)', async () => {
+    const f = vi.fn(async (url: string | URL | Request) => {
+      const q = new URL(String(url)).searchParams.get('q');
+      return new Response(
+        JSON.stringify({ features: q === 'bakı biznes universiteti' ? [feat('Bakı Biznes Universiteti', 49.85, 40.4, { osm_key: 'amenity', osm_value: 'university' })] : [] }),
+        { status: 200 },
+      );
+    }) as unknown as typeof fetch;
+    const out = await new PlacesService(new PhotonProvider('http://x', 'ua', f), null, null).suggest('Baku Business University');
+    expect(out[0].name).toBe('Bakı Biznes Universiteti');
+    expect(out[0].category).toBe('university');
+  });
+
+  it('latın sorğuda da hamısı boşdursa Nominatim ehtiyatına keçir', async () => {
+    const empty = vi.fn(async () => new Response(JSON.stringify({ features: [] }), { status: 200 })) as unknown as typeof fetch;
+    const nom = vi.fn(async () => new Response(JSON.stringify([{ osm_type: 'way', osm_id: 9, name: 'Baku Business University', display_name: 'Baku Business University, Baku', lat: '40.4', lon: '49.85', category: 'amenity', type: 'university' }]), { status: 200 })) as unknown as typeof fetch;
+    const svc = new PlacesService(new PhotonProvider('http://x', 'ua', empty), new NominatimProvider('http://n', 'ua', nom), null);
+    expect((await svc.suggest('xyz university'))[0].name).toBe('Baku Business University');
+  });
+});

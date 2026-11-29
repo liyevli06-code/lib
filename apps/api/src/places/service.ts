@@ -1,9 +1,9 @@
 import type { PlaceSuggestion } from '@smartroute/core';
+import { queryVariants } from './query-variants';
 import { BAKU_CENTER, type SuggestProvider } from './types';
 
 const TTL_MS = 60 * 60 * 1000;
 const MAX_CACHE = 3000;
-const hasCyrillic = (s: string) => /[Ѐ-ӿ]/.test(s);
 const normalize = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
 
 export interface ReverseCapable {
@@ -46,18 +46,26 @@ export class PlacesService {
   }
 
   private async fetch(q: string, limit: number): Promise<PlaceSuggestion[]> {
-    const query = { q, limit, ...BAKU_CENTER };
+    const base = { limit, ...BAKU_CENTER };
     let primaryError: unknown = null;
     let results: PlaceSuggestion[] = [];
-    try {
-      results = await this.primary.suggest(query);
-    } catch (e) {
-      primaryError = e;
-    }
-    const needFallback = this.fallback && (primaryError !== null || (results.length === 0 && hasCyrillic(q)));
-    if (needFallback && this.fallback) {
+
+    // 1) olduğu kimi, 2) azərbaycanca variantlar (məs. Baku Business University → Bakı Biznes Universiteti)
+    for (const text of [q, ...queryVariants(q)]) {
       try {
-        results = await this.fallback.suggest(query);
+        results = await this.primary.suggest({ ...base, q: text });
+        primaryError = null;
+      } catch (e) {
+        primaryError = e;
+        break;
+      }
+      if (results.length > 0) break;
+    }
+
+    // 3) hələ də boşdursa (və ya xəta varsa) çoxdilli ehtiyat: Nominatim bütün dillərdəki adları axtarır
+    if (this.fallback && (primaryError !== null || (results.length === 0 && q.length >= 3))) {
+      try {
+        results = await this.fallback.suggest({ ...base, q });
         primaryError = null;
       } catch (e) {
         if (primaryError === null) primaryError = e;

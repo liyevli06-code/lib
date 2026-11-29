@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ScrollTrigger } from '../../lib/gsap';
+import { InstallButton } from './InstallButton';
 import { scrollToTarget } from '../../lib/smooth-scroll';
 
 const LINKS = [
@@ -48,6 +49,7 @@ export function Navbar() {
             </a>
           ))}
         </nav>
+        <InstallButton />
       </div>
     </header>
   );

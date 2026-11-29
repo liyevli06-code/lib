@@ -24,12 +24,14 @@ export class TransitIndex {
   readonly stopRoutes: Array<Array<[number, number]>>;
   readonly grid: SpatialGrid;
   readonly stopIndexById = new Map<string, number>();
+  readonly routeIndexById = new Map<string, number>();
 
   constructor(network: Network, cfg: Assumptions = DEFAULT_ASSUMPTIONS) {
     this.cfg = cfg;
     this.stops = network.stops;
     this.routes = network.routes;
     this.stops.forEach((s, i) => this.stopIndexById.set(s.id, i));
+    this.routes.forEach((r, i) => this.routeIndexById.set(r.id, i));
     this.stopRoutes = this.stops.map(() => []);
     this.grid = new SpatialGrid(this.stops);
 

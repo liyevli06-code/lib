@@ -129,12 +129,82 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     };
   });
 
+  app.get('/api/stops', async (_req, reply) => {
+    if (!dataset) return missing(reply);
+    reply.header('Cache-Control', 'public, max-age=3600');
+    return {
+      stops: dataset.index.stops.map((s) => ({ id: s.id, name: s.name, lat: s.lat, lon: s.lon })),
+    };
+  });
+
+  const arrivalsFor = async (si: number) => {
+    const routes = dataset!.index.stopRoutes[si].map(([r]) => dataset!.index.routes[r]);
+    const rt = await realtime.vehiclesForRoute(routes[0]?.id ?? '');
+    return {
+      // Canlı gəlişlər: yalnız real mənbə qoşulduqda. Planlaşdırılmış məlumat heç vaxt canlı kimi göstərilmir.
+      realtime: rt.available
+        ? { available: true as const }
+        : { available: false as const, reason: 'Canlı gəliş vaxtı haqqında məlumat yoxdur: rəsmi real vaxt mənbəyi qoşulmayıb.' },
+      scheduled: routes.map((r) => ({
+        routeId: r.id,
+        ref: r.ref,
+        intervalMin: r.schedule.intervalMin,
+        openingHours: r.schedule.openingHours,
+      })),
+      scheduleAvailable: routes.some((r) => r.schedule.intervalMin !== null || r.schedule.openingHours !== null),
+    };
+  };
+
+  app.get('/api/stops/:id', async (req, reply) => {
+    if (!dataset) return missing(reply);
+    const { id } = req.params as { id: string };
+    const si = dataset.index.stopIndexById.get(id);
+    if (si === undefined) return reply.code(404).send({ error: 'not_found', message: 'Dayanacaq tapılmadı.' });
+    const { index } = dataset;
+    const routes = index.stopRoutes[si].map(([r, pos]) => {
+      const route = index.routes[r];
+      const rs = index.routeStops[r];
+      const last = index.stops[rs[rs.length - 1]];
+      const next = pos + 1 < rs.length ? index.stops[rs[pos + 1]] : null;
+      return {
+        id: route.id,
+        ref: route.ref,
+        name: route.name,
+        from: route.from,
+        to: route.to,
+        terminalStop: last.name,
+        nextStop: next?.name ?? null,
+        stopsAfter: rs.length - 1 - pos,
+        isTerminal: pos === rs.length - 1,
+        intervalMin: route.schedule.intervalMin,
+        openingHours: route.schedule.openingHours,
+        fareAzn: route.fareAzn,
+      };
+    });
+    routes.sort((a, b) => a.ref.localeCompare(b.ref, 'az', { numeric: true }));
+    return { stop: index.stops[si], routes, arrivals: await arrivalsFor(si) };
+  });
+
+  app.get('/api/arrivals', async (req, reply) => {
+    if (!dataset) return missing(reply);
+    const q = z.object({ stopId: z.string().min(1).max(60) }).safeParse(req.query);
+    if (!q.success) return reply.code(400).send({ error: 'bad_query', message: 'stopId tələb olunur.' });
+    const si = dataset.index.stopIndexById.get(q.data.stopId);
+    if (si === undefined) return reply.code(404).send({ error: 'not_found', message: 'Dayanacaq tapılmadı.' });
+    reply.header('Cache-Control', 'public, max-age=15');
+    return { stopId: q.data.stopId, fetchedAt: new Date().toISOString(), ...(await arrivalsFor(si)) };
+  });
+
   app.get('/api/routes/:id', async (req, reply) => {
     if (!dataset) return missing(reply);
     const { id } = req.params as { id: string };
     const route = dataset.routeById.get(id);
     if (!route) return reply.code(404).send({ error: 'not_found' });
-    return route;
+    const stops = route.stopIds
+      .map((sid) => dataset.index.stopIndexById.get(sid))
+      .filter((i): i is number => i !== undefined)
+      .map((i) => dataset.index.stops[i]);
+    return { ...route, stops };
   });
 
   app.get('/api/realtime/:routeId', async (req) => {

@@ -134,6 +134,8 @@ export interface SearchOptions {
 
 export interface SearchResult {
   itineraries: Itinerary[];
+  /** Avtobus dəyişmədən (birbaşa) marşrut var */
+  hasDirect: boolean;
   walkOnly: WalkOnly | null;
   /** İstifadəçiyə göstərilməli qəbul edilmiş fərziyyələr */
   assumptions: string[];

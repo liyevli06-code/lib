@@ -85,6 +85,33 @@ describe('API (dataset var)', () => {
     expect(res.json().stops[0].stop.id).toBe('A');
   });
 
+  it('dayanacaq siyahısı və detalı (marşrutlar, istiqamət, dürüst gəliş məlumatı)', async () => {
+    const list = await app.inject('/api/stops');
+    expect(list.json().stops).toHaveLength(5);
+    const res = await app.inject('/api/stops/C');
+    const body = res.json();
+    expect(body.stop.id).toBe('C');
+    expect(body.routes.map((r: { ref: string }) => r.ref)).toEqual(['1', '2']);
+    expect(body.routes[0].isTerminal).toBe(true); // C — 1 nömrəli marşrutun son dayanacağıdır
+    expect(body.arrivals.realtime.available).toBe(false);
+    expect(body.arrivals.realtime.reason).toMatch(/məlumat yoxdur/);
+    expect(body.arrivals.scheduleAvailable).toBe(true); // yalnız R2-nin intervalı test üçün verilib
+    expect((await app.inject('/api/stops/NOPE')).statusCode).toBe(404);
+  });
+
+  it('arrivals: planlaşdırılmış məlumat canlı kimi təqdim edilmir', async () => {
+    const res = await app.inject('/api/arrivals?stopId=A');
+    const b = res.json();
+    expect(b.realtime.available).toBe(false);
+    expect(b.scheduled[0].intervalMin).toBeNull();
+    expect((await app.inject('/api/arrivals')).statusCode).toBe(400);
+  });
+
+  it('marşrut detalı dayanacaqları sıra ilə qaytarır', async () => {
+    const res = await app.inject('/api/routes/r1');
+    expect(res.json().stops.map((s: { id: string }) => s.id)).toEqual(['A', 'B', 'C']);
+  });
+
   it('təkliflər: qısa sorğunu rədd edir, kateqoriya və ünvanla qaytarır', async () => {
     expect((await app.inject('/api/places/suggest?q=a')).statusCode).toBe(400);
     const ok = await app.inject('/api/places/suggest?q=test');

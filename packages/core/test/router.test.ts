@@ -67,3 +67,27 @@ describe('searchItineraries', () => {
     expect(res.walkOnly).not.toBeNull();
   });
 });
+
+describe('birbaşa və alternativ marşrutlar', () => {
+  const idx2 = new TransitIndex(testNetwork());
+  it('hasDirect doğru göstərilir', () => {
+    const direct = searchItineraries(idx2, near(40.0, 49.0005), near(40.0, 49.0195));
+    expect(direct.hasDirect).toBe(true);
+    const transfer = searchItineraries(idx2, near(40.0, 49.0005), near(40.0195, 49.0205));
+    expect(transfer.hasDirect).toBe(false);
+  });
+
+  it('eyni xətti ikinci avtobus da keçirsə, hər iki birbaşa seçim göstərilir', () => {
+    const net = testNetwork();
+    net.routes.push({ ...net.routes[0], id: 'r3', ref: '3', stopIds: ['A', 'B', 'C'] });
+    const res = searchItineraries(new TransitIndex(net), near(40.0, 49.0005), near(40.0, 49.0195));
+    const refs = res.itineraries.filter((i) => i.transfers === 0).map((i) => (i.legs.find((l) => l.type === 'ride') as { routeRef: string }).routeRef);
+    expect(refs.sort()).toEqual(['1', '3']);
+  });
+
+  it('hər variant üçün etiket verilir', () => {
+    const res = searchItineraries(idx2, near(40.0, 49.0005), near(40.0195, 49.0205));
+    const tags = res.itineraries.flatMap((i) => i.tags);
+    expect(tags).toEqual(expect.arrayContaining(['fastest', 'least_walk', 'fewest_transfers', 'comfort']));
+  });
+});

@@ -58,9 +58,6 @@ export function Hero({ meta }: Props) {
           <button className="btn btn--primary btn--lg" onClick={() => scrollToTarget('#planner')}>
             Marşrutu tap
           </button>
-          <button className="btn btn--ghost btn--lg" onClick={() => scrollToTarget('#data')}>
-            Məlumat haradan gəlir?
-          </button>
         </div>
 
         <dl className="hero__stats">

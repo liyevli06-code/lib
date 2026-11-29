@@ -5,8 +5,6 @@ import { scrollToTarget } from '../../lib/smooth-scroll';
 
 const LINKS = [
   { href: '#planner', label: 'Marşrut' },
-  { href: '#how', label: 'Necə işləyir' },
-  { href: '#data', label: 'Məlumat mənbələri' },
 ];
 
 export function Navbar() {

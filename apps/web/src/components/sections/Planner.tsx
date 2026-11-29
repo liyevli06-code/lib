@@ -6,6 +6,7 @@ import { clearFocus, focusItinerary, focusLeg, focusPoint, focusStop, type MapFo
 import { rideLegs } from '../../lib/geojson';
 import { isSaved, loadSaved, removeSaved, toggleSaved, type SavedRoute } from '../../lib/saved-routes';
 import { useGeolocation } from '../../hooks/useGeolocation';
+import { useKeyboardMode } from '../../hooks/useKeyboardMode';
 import { useLiveNavigation } from '../../hooks/useLiveNavigation';
 import { usePlanner, type Place } from '../../hooks/usePlanner';
 import type { MetaState } from '../../hooks/useMeta';
@@ -38,6 +39,7 @@ interface Props {
 export function Planner({ meta }: Props) {
   const { state, dispatch, search } = usePlanner();
   const geo = useGeolocation();
+  const typing = useKeyboardMode();
 
   const [tab, setTab] = useState<Tab>('route');
   const [snap, setSnap] = useState<Snap>('half');
@@ -181,7 +183,7 @@ export function Planner({ meta }: Props) {
   };
 
   return (
-    <section id="planner" className="app">
+    <section id="planner" className={`app ${typing ? 'app--typing' : ''}`}>
       <div className="app__map">
         {pickMode && (
           <div className="map-hint" role="status">
@@ -326,7 +328,7 @@ export function Planner({ meta }: Props) {
         )}
       </Sheet>
 
-      <nav className="bnav" aria-label="Əsas bölmələr" hidden={nav.active}>
+      <nav className="bnav" aria-label="Əsas bölmələr" hidden={nav.active || typing}>
         {TABS.map((t) => (
           <button key={t.id} className={tab === t.id ? 'bnav__on' : ''} onClick={() => selectTab(t.id)} aria-current={tab === t.id}>
             <Icon name={t.icon} size={20} />

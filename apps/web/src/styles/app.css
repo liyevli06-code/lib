@@ -701,3 +701,58 @@
     right: 8px;
   }
 }
+
+/* ===== Telefon: yazı rejimi (ekran klaviaturası açıq) ===== */
+@media (max-width: 899px) {
+  .app--typing {
+    position: fixed;
+    z-index: 60;
+    top: var(--vvt, 0px);
+    left: 0;
+    right: 0;
+    height: var(--vvh, 100svh);
+    min-height: 0;
+    margin-top: 0;
+  }
+  .app--typing .sheet {
+    top: 0;
+    bottom: 0;
+    height: auto;
+    max-height: none;
+    border-radius: 0;
+    transition: none;
+  }
+  .app--typing .sheet__handle {
+    display: none;
+  }
+  .app--typing .sheet__body {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    scroll-padding-bottom: 12px;
+  }
+  /* təkliflər siyahısı klaviaturanın üstündə qalan sahəyə sığsın */
+  .app--typing .sugbox {
+    max-height: calc(var(--vvh, 100svh) - 230px);
+    overflow-y: auto;
+  }
+}
+/* iOS: 16px-dən kiçik yazı sahəsinə fokus verəndə səhifə özü böyüyür */
+@media (max-width: 899px) {
+  .field__input,
+  .stopstab .field input {
+    font-size: 16px;
+  }
+}
+
+/* Grid daxilində məzmun paneldən enli olmasın (sağdan kəsilməsin) */
+.sheet__body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.search,
+.search__fields,
+.field,
+.results,
+.group,
+.rcard {
+  min-width: 0;
+}

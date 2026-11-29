@@ -91,3 +91,18 @@ describe('birbaşa və alternativ marşrutlar', () => {
     expect(tags).toEqual(expect.arrayContaining(['fastest', 'least_walk', 'fewest_transfers', 'comfort']));
   });
 });
+
+describe('piyada hissələri', () => {
+  it('ardıcıl iki piyada hissəsi olmur', () => {
+    const idx = new TransitIndex(testNetwork());
+    for (const [a, b] of [
+      [near(40.0, 49.0), near(40.02, 49.021)],
+      [near(40.0005, 49.0), near(40.0195, 49.0205)],
+      [near(40.001, 49.002), near(40.0, 49.0195)],
+    ]) {
+      for (const it of searchItineraries(idx, a, b).itineraries) {
+        it.legs.forEach((l, i) => expect(l.type === 'walk' && it.legs[i + 1]?.type === 'walk').toBe(false));
+      }
+    }
+  });
+});

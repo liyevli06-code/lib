@@ -38,7 +38,7 @@ export function Transparency({ meta }: Props) {
 
         <div className="grid3">
           <div data-reveal>
-            <SpotlightCard theme="dark" spotlightColor="#3b82f6" className="tcard">
+            <SpotlightCard theme="light" spotlightColor="#3b82f6" className="tcard">
               <h3 className="feature__title">Mənbələr</h3>
               {m ? (
                 <ul className="plain-list">
@@ -59,7 +59,7 @@ export function Transparency({ meta }: Props) {
           </div>
 
           <div data-reveal>
-            <SpotlightCard theme="dark" spotlightColor="#3b82f6" className="tcard">
+            <SpotlightCard theme="light" spotlightColor="#3b82f6" className="tcard">
               <h3 className="feature__title">Məlumat əhatəsi</h3>
               {m ? (
                 <ul className="plain-list">
@@ -75,7 +75,7 @@ export function Transparency({ meta }: Props) {
           </div>
 
           <div data-reveal>
-            <SpotlightCard theme="dark" spotlightColor="#3b82f6" className="tcard">
+            <SpotlightCard theme="light" spotlightColor="#3b82f6" className="tcard">
               <h3 className="feature__title">Hələlik olmayanlar</h3>
               <ul className="plain-list">
                 <li>

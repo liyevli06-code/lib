@@ -49,3 +49,10 @@ data/              network.json (pipeline yaradır), fares.json (əl ilə)
 - Vaxt hesablaması cədvəl və real vaxt olmadan təxminidir.
 - Avtobus marşrutlarının istiqamətləri OSM-də ayrı relation-lardır; ona görə kartda eyni nömrə iki istiqamətdə ayrıca ola bilər.
 - İctimai OSM lövhə və Nominatim serverləri yüksək yük üçün nəzərdə tutulmayıb.
+
+## Nəticə səhifəsi, dayanacaq paneli və canlı naviqasiya
+
+- **Nəticələr**: `core/router.ts` birbaşa (0 dəyişmə) marşrutları ayrıca sadalayır, sonra dəyişmə ilə alternativləri tapır; veb tərəfdə `lib/groups.ts` onları "birbaşa / 1 dəyişmə / 2+" qruplarına bölür, `core/sort.ts` ilə 4 sıralama təklif edir.
+- **Dayanacaq paneli**: `/api/stops/:id` marşrutları, istiqaməti və son dayanacağı qaytarır. Canlı gəliş mənbəyi qoşulmayıb, ona görə "Gəliş vaxtı haqqında məlumat yoxdur" göstərilir; cədvəl yalnız OSM-də interval/iş saatı varsa göstərilir.
+- **Canlı naviqasiya** (`hooks/useLiveNavigation.ts`, `core/nav.ts`): yalnız istifadəçi düyməyə basıb icazə verəndən sonra `watchPosition` başlayır, dayandırılanda `clearWatch` çağırılır. Avtobusun yeri təxmin edilmir; yalnız telefonun GPS-i istifadə olunur. HTTPS tələb olunur.
+- **AYNA**: rəsmi canlı API-si və lisenziya şərtləri təsdiqlənməyib; ona görə heç bir ETA uydurulmur. Mənbə təsdiqlənəndə `apps/api/src/realtime.ts` provayderi qoşulur.

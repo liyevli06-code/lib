@@ -31,6 +31,7 @@ export function itineraryToGeo(it: Itinerary): ItineraryGeo {
   const ride: GeoJSON.Feature[] = [];
   const points: GeoJSON.Feature[] = [];
   const all: Coord[] = [];
+  let rideNo = -1;
 
   it.legs.forEach((leg, i) => {
     if (leg.type === 'walk') {
@@ -41,7 +42,8 @@ export function itineraryToGeo(it: Itinerary): ItineraryGeo {
       return;
     }
     const coords = leg.stops.map((s): Coord => [s.lon, s.lat]);
-    ride.push(line(coords, { ref: leg.routeRef }));
+    rideNo += 1;
+    ride.push(line(coords, { ref: leg.routeRef, idx: rideNo }));
     all.push(...coords);
 
     const nextRide = it.legs.slice(i + 1).find((l) => l.type === 'ride');
@@ -88,3 +90,22 @@ export function routeShapeCollection(routes: Route[]): GeoJSON.FeatureCollection
 }
 
 export const EMPTY_FC: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
+
+/** Dəqiqlik dairəsi (metr) — kiçik radiuslar üçün çoxbucaqlı yaxınlaşma. */
+export function ringPolygon(lat: number, lon: number, radiusM: number, steps = 48): GeoJSON.FeatureCollection {
+  const k = Math.cos((lat * Math.PI) / 180);
+  const ring: Coord[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / steps) * 2 * Math.PI;
+    ring.push([lon + (Math.sin(a) * radiusM) / (111320 * k), lat + (Math.cos(a) * radiusM) / 110540]);
+  }
+  return {
+    type: 'FeatureCollection',
+    features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } }],
+  };
+}
+
+export const lineFC = (pts: { lat: number; lon: number }[]): GeoJSON.FeatureCollection => ({
+  type: 'FeatureCollection',
+  features: pts.length < 2 ? [] : [line(pts.map((p): Coord => [p.lon, p.lat]), {})],
+});

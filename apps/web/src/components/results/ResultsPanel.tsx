@@ -1,25 +1,37 @@
-import type { Variant } from '@smartroute/core/types';
+import type { Stop, Variant } from '@smartroute/core/types';
+import { useMemo } from 'react';
 import type { PlannerState } from '../../hooks/usePlanner';
 import { fmtMeters, fmtMin } from '../../lib/format';
+import { groupItineraries } from '../../lib/groups';
 import { Icon } from '../ui/Icon';
 import { Notice } from '../ui/Notice';
 import { ItineraryCard } from './ItineraryCard';
-import { VariantTabs } from './VariantTabs';
+import { SortSelect } from './SortSelect';
 
 interface Props {
   state: PlannerState;
   saved: boolean;
-  onVariant: (v: Variant | 'all') => void;
+  onSort: (v: Variant) => void;
   onSelect: (id: string) => void;
   onToggleSave: () => void;
+  onLeg: (index: number) => void;
+  onStop: (stop: Stop) => void;
+  onNavigate: () => void;
 }
 
-export function ResultsPanel({ state, saved, onVariant, onSelect, onToggleSave }: Props) {
+export function ResultsPanel({ state, saved, onSort, onSelect, onToggleSave, onLeg, onStop, onNavigate }: Props) {
+  const result = state.result;
+  const groups = useMemo(
+    () => (result ? groupItineraries(result.itineraries, state.sort) : []),
+    [result, state.sort],
+  );
+
   if (state.status === 'idle') return null;
 
   if (state.status === 'loading') {
     return (
       <div className="skeletons" aria-busy="true" aria-label="Marşrut hesablanır">
+        <div className="skeleton" />
         <div className="skeleton" />
         <div className="skeleton" />
       </div>
@@ -36,13 +48,7 @@ export function ResultsPanel({ state, saved, onVariant, onSelect, onToggleSave }
     );
   }
 
-  const result = state.result;
   if (!result) return null;
-
-  const shown =
-    state.activeVariant === 'all'
-      ? result.itineraries
-      : result.itineraries.filter((i) => i.tags.includes(state.activeVariant as Variant));
 
   return (
     <div className="results">
@@ -61,7 +67,7 @@ export function ResultsPanel({ state, saved, onVariant, onSelect, onToggleSave }
       ) : (
         <>
           <div className="results__bar">
-            <VariantTabs result={result} active={state.activeVariant} onChange={onVariant} />
+            <SortSelect value={state.sort} onChange={onSort} />
             <button
               type="button"
               className={`icon-btn ${saved ? 'icon-btn--active' : ''}`}
@@ -73,16 +79,36 @@ export function ResultsPanel({ state, saved, onVariant, onSelect, onToggleSave }
               <Icon name="star" />
             </button>
           </div>
-          <div className="results__list">
-            {shown.map((it) => (
-              <ItineraryCard
-                key={it.id}
-                itinerary={it}
-                selected={state.selectedId === it.id}
-                onSelect={() => onSelect(it.id)}
-              />
-            ))}
-          </div>
+
+          {!result.hasDirect && (
+            <Notice tone="warn" title="Birbaşa marşrut yoxdur">
+              Bu iki nöqtə arasında avtobus dəyişmədən getmək mümkün olmadı (məlumat bazasına görə). Dəyişmə ilə
+              variantlar aşağıdadır.
+            </Notice>
+          )}
+
+          {groups.map((g) =>
+            g.items.length === 0 ? null : (
+              <section key={g.key} className="group" aria-label={g.title}>
+                <h3 className="group__title">
+                  {g.title} <span className="group__sub">{g.subtitle}</span>
+                </h3>
+                <div className="group__list">
+                  {g.items.map((it) => (
+                    <ItineraryCard
+                      key={it.id}
+                      itinerary={it}
+                      selected={state.selectedId === it.id}
+                      onSelect={() => onSelect(it.id)}
+                      onLeg={onLeg}
+                      onStop={onStop}
+                      onNavigate={onNavigate}
+                    />
+                  ))}
+                </div>
+              </section>
+            ),
+          )}
         </>
       )}
 

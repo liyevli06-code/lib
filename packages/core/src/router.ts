@@ -261,14 +261,16 @@ function searchVariant(
 
     if (u < nS) {
       const stop = stops[u];
+      // Piyada ardıcıllığı (piyada → piyada) olmasın: piyada ilə gəlinən dayanacaqdan yalnız avtobusa minilir.
+      const byWalk = prev[u] === PREV_ORIGIN || (prev[u] >= 0 && prev[u] < nS);
 
       const dToDest = haversineM(stop, to);
-      if (dToDest <= cfg.maxWalkToStopM) {
+      if (!byWalk && dToDest <= cfg.maxWalkToStopM) {
         const e = walkEdge(dToDest * cfg.walkDetourFactor);
         relax(DEST, cost + w.timeW * e.min + w.walkMW * e.m, u);
       }
 
-      for (const { index: sj, distM } of index.grid.query(stop, cfg.maxTransferWalkM)) {
+      for (const { index: sj, distM } of byWalk ? [] : index.grid.query(stop, cfg.maxTransferWalkM)) {
         if (sj === u || distM < 1) continue;
         const e = walkEdge(distM * cfg.walkDetourFactor);
         relax(sj, cost + w.timeW * e.min + w.walkMW * e.m, u);

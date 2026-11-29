@@ -21,7 +21,7 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className={`nav ${solid ? 'nav--solid' : ''}`}>
+    <header className={`theme-navy nav ${solid ? 'nav--solid' : ''}`}>
       <div className="container nav__inner">
         <a
           className="brand"

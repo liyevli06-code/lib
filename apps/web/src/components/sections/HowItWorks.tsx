@@ -41,7 +41,7 @@ export function HowItWorks() {
         <div className="grid4">
           {ITEMS.map((it) => (
             <div key={it.title} data-reveal>
-              <SpotlightCard theme="dark" spotlightColor="#3b82f6" className="feature">
+              <SpotlightCard theme="light" spotlightColor="#3b82f6" className="feature">
                 <span className="feature__icon">
                   <Icon name={it.icon} size={22} />
                 </span>

@@ -27,7 +27,7 @@ export function Hero({ meta }: Props) {
   }, []);
 
   return (
-    <section id="top" className="hero" ref={root}>
+    <section id="top" className="hero theme-navy" ref={root}>
       <div className="hero__bg" aria-hidden="true">
         <Aurora colorStops={['#1d4ed8', '#60a5fa', '#0b1b4d']} amplitude={0.9} blend={0.6} speed={0.6} />
       </div>

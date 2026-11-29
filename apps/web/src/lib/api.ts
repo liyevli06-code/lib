@@ -74,6 +74,40 @@ export interface NearbyStop {
   }[];
 }
 
+export interface StopRoute {
+  id: string;
+  ref: string;
+  name: string | null;
+  from: string | null;
+  to: string | null;
+  terminalStop: string;
+  nextStop: string | null;
+  stopsAfter: number;
+  isTerminal: boolean;
+  intervalMin: number | null;
+  openingHours: string | null;
+  fareAzn: number | null;
+}
+
+export interface StopDetail {
+  stop: Stop;
+  routes: StopRoute[];
+  arrivals: {
+    realtime: { available: boolean; reason?: string };
+    scheduled: { routeId: string; ref: string; intervalMin: number | null; openingHours: string | null }[];
+    scheduleAvailable: boolean;
+  };
+}
+
+export type RouteWithStops = Route & { stops: Stop[] };
+
+export interface LiteStop {
+  id: string;
+  name: string | null;
+  lat: number;
+  lon: number;
+}
+
 export const api = {
   meta: () => request<MetaResponse>('/api/meta'),
   suggest: (q: string, signal?: AbortSignal) =>
@@ -96,5 +130,7 @@ export const api = {
     request<{ stops: NearbyStop[] }>(`/api/stops/nearby?lat=${lat}&lon=${lon}&radius=${radius}`).then(
       (r) => r.stops,
     ),
-  routeDetail: (id: string) => request<Route>(`/api/routes/${encodeURIComponent(id)}`),
+  routeDetail: (id: string) => request<RouteWithStops>(`/api/routes/${encodeURIComponent(id)}`),
+  stops: () => request<{ stops: LiteStop[] }>('/api/stops').then((r) => r.stops),
+  stopDetail: (id: string) => request<StopDetail>(`/api/stops/${encodeURIComponent(id)}`),
 };

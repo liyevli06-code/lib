@@ -1,76 +1,3 @@
-.planner {
-  padding: 24px 0 96px;
-  background: linear-gradient(180deg, var(--bg), #08102a);
-}
-.planner__head {
-  padding: 56px 0 28px;
-}
-
-.planner__shell {
-  width: min(1320px, 100% - 24px);
-  margin-inline: auto;
-  display: grid;
-  grid-template-columns: 440px 1fr;
-  gap: 16px;
-  height: min(760px, calc(100svh - 96px));
-  min-height: 600px;
-}
-
-.panel {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  overflow: hidden;
-}
-.panel__tabs {
-  display: flex;
-  border-bottom: 1px solid var(--line);
-}
-.panel__tab {
-  flex: 1;
-  padding: 14px 8px;
-  background: none;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  color: var(--muted);
-  font-weight: 600;
-  font-size: 14px;
-  display: inline-flex;
-  gap: 6px;
-  justify-content: center;
-  align-items: center;
-}
-.panel__tab--on {
-  color: #fff;
-  border-bottom-color: var(--blue);
-}
-.count {
-  background: var(--blue);
-  color: #fff;
-  font-size: 11px;
-  border-radius: 999px;
-  padding: 0 7px;
-}
-.panel__body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 16px;
-  display: grid;
-  align-content: start;
-  gap: 16px;
-}
-
-.planner__map {
-  position: relative;
-  min-height: 0;
-  border-radius: 20px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-}
 .map {
   position: absolute;
   inset: 0;
@@ -81,7 +8,8 @@
   top: 14px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(6, 11, 31, 0.92);
+  background: #fff;
+  box-shadow: var(--shadow);
   border: 1px solid var(--blue);
   padding: 8px 14px;
   border-radius: 999px;
@@ -90,8 +18,8 @@
 
 /* Xəritə markerləri */
 .pin {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -102,25 +30,20 @@
   border: 2px solid #fff;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
 }
-.pin--from {
-  background: #0b1536;
-}
-.pin--to {
-  background: var(--blue);
-}
 .tag {
   font-size: 11px;
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 8px;
-  background: #0b1536;
+  background: #2563eb;
   color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 2px solid #fff;
   white-space: nowrap;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
 }
-.tag--transfer {
-  background: #b45309;
+  .tag--transfer {
+  background: #f59e0b;
+  color: #0b1630;
 }
 .tag--alight {
   background: #1d4ed8;
@@ -142,8 +65,8 @@
   top: 50%;
   transform: translateY(-50%);
   z-index: 2;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -254,23 +177,6 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 900px) {
-  .planner__shell {
-    grid-template-columns: 1fr;
-    grid-template-rows: 46svh auto;
-    height: auto;
-  }
-  .planner__map {
-    order: -1;
-  }
-  .panel {
-    min-height: 420px;
-  }
-  .panel__body {
-    max-height: none;
-  }
-}
-
 /* ---- Autocomplete (Google Maps tipli ünvan axtarışı) ---- */
 .field__box {
   position: relative;
@@ -286,8 +192,8 @@
   right: 4px;
   top: 50%;
   transform: translateY(-50%);
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   display: grid;
   place-items: center;
   border: 0;

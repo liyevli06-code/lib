@@ -1,6 +1,7 @@
 import { useCallback, useReducer } from 'react';
 import type { SearchResult, Variant } from '@smartroute/core/types';
 import { api, ApiError } from '../lib/api';
+import { groupItineraries } from '../lib/groups';
 
 export interface Place {
   lat: number;
@@ -17,7 +18,7 @@ export interface PlannerState {
   status: PlannerStatus;
   result: SearchResult | null;
   error: { message: string; code: string } | null;
-  activeVariant: Variant | 'all';
+  sort: Variant;
   selectedId: string | null;
 }
 
@@ -29,7 +30,7 @@ type Action =
   | { type: 'loading' }
   | { type: 'done'; result: SearchResult }
   | { type: 'error'; message: string; code: string }
-  | { type: 'variant'; variant: Variant | 'all' }
+  | { type: 'sort'; sort: Variant }
   | { type: 'select'; id: string };
 
 const initial: PlannerState = {
@@ -39,9 +40,14 @@ const initial: PlannerState = {
   status: 'idle',
   result: null,
   error: null,
-  activeVariant: 'all',
+  sort: 'fastest',
   selectedId: null,
 };
+
+/** Nəticə gələndə əvvəlcə birbaşa marşrut, yoxdursa ən yaxşı dəyişmə variantı seçilir. */
+function firstOf(result: SearchResult, sort: Variant): string | null {
+  return groupItineraries(result.itineraries, sort).find((g) => g.items.length > 0)?.items[0]?.id ?? null;
+}
 
 function reducer(s: PlannerState, a: Action): PlannerState {
   switch (a.type) {
@@ -60,18 +66,12 @@ function reducer(s: PlannerState, a: Action): PlannerState {
         ...s,
         status: 'done',
         result: a.result,
-        activeVariant: 'all',
-        selectedId: a.result.itineraries[0]?.id ?? null,
+        selectedId: firstOf(a.result, s.sort),
       };
     case 'error':
       return { ...s, status: 'error', result: null, error: { message: a.message, code: a.code } };
-    case 'variant': {
-      const first =
-        a.variant === 'all'
-          ? s.result?.itineraries[0]
-          : s.result?.itineraries.find((i) => i.tags.includes(a.variant as Variant));
-      return { ...s, activeVariant: a.variant, selectedId: first?.id ?? s.selectedId };
-    }
+    case 'sort':
+      return { ...s, sort: a.sort, selectedId: s.result ? firstOf(s.result, a.sort) : s.selectedId };
     case 'select':
       return { ...s, selectedId: a.id };
   }

@@ -1,6 +1,6 @@
 export function Footer() {
   return (
-    <footer className="footer">
+    <footer className="footer theme-navy">
       <div className="container footer__inner">
         <p>
           <strong>SmartRoute</strong> — Bakı üçün ağıllı ictimai nəqliyyat naviqatoru.

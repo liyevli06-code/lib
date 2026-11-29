@@ -7,10 +7,11 @@
   display: flex;
   align-items: center;
   transition: background 0.3s, border-color 0.3s, backdrop-filter 0.3s;
-  border-bottom: 1px solid transparent;
+  background: #0b1630;
+  border-bottom: 1px solid var(--line);
 }
 .nav--solid {
-  background: rgba(6, 11, 31, 0.78);
+  background: rgba(11, 22, 48, 0.96);
   backdrop-filter: blur(14px);
   border-bottom-color: var(--line);
 }
@@ -170,8 +171,8 @@
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: rgba(59, 130, 246, 0.16);
-  color: var(--blue-2);
+  background: rgba(37, 99, 235, 0.1);
+  color: var(--blue);
   margin-bottom: 14px;
 }
 .feature__title {

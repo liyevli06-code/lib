@@ -16,8 +16,10 @@ export function haversineM(a: LatLon, b: LatLon): number {
 export class SpatialGrid {
   private readonly cell = 0.01; // dərəcə (~1.1 km)
   private readonly cells = new Map<string, number[]>();
+  private readonly points: LatLon[];
 
-  constructor(private readonly points: LatLon[]) {
+  constructor(points: LatLon[]) {
+    this.points = points;
     points.forEach((p, i) => {
       const key = this.key(p.lat, p.lon);
       const arr = this.cells.get(key);

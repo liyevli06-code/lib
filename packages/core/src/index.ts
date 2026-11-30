@@ -5,3 +5,4 @@ export { TransitIndex } from './transit-index';
 export { searchItineraries, directItineraries, VARIANT_ORDER } from './router';
 export { sortItineraries, sortKey, comfortScore } from './sort';
 export * from './nav';
+export { snapRideToShape } from './snap';

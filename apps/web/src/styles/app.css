@@ -702,22 +702,19 @@
   }
 }
 
-/* ===== Telefon: yazı rejimi (ekran klaviaturası açıq) ===== */
+/* ===== Telefon: yazı rejimi (ekran klaviaturası açıq) =====
+   Qabıq (.app) axından çıxarılmır — yoxsa səhifə hündürlüyü qısalır və ekran girişə atılır.
+   Yalnız panel görünən sahəyə (klaviaturadan yuxarı) qədər fixed olur. */
 @media (max-width: 899px) {
-  .app--typing {
+  .app--typing .sheet {
     position: fixed;
     z-index: 60;
     top: var(--vvt, 0px);
+    bottom: auto;
     left: 0;
     right: 0;
+    width: 100%;
     height: var(--vvh, 100svh);
-    min-height: 0;
-    margin-top: 0;
-  }
-  .app--typing .sheet {
-    top: 0;
-    bottom: 0;
-    height: auto;
     max-height: none;
     border-radius: 0;
     transition: none;
@@ -728,7 +725,6 @@
   .app--typing .sheet__body {
     padding-top: 12px;
     padding-bottom: 12px;
-    scroll-padding-bottom: 12px;
   }
   /* təkliflər siyahısı klaviaturanın üstündə qalan sahəyə sığsın */
   .app--typing .sugbox {

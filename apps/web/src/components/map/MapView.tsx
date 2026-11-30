@@ -56,6 +56,7 @@ export function MapView(props: Props) {
   const endpointMarkers = useRef<Marker[]>([]);
   const legMarkers = useRef<Marker[]>([]);
   const userMarker = useRef<Marker | null>(null);
+  const fitted = useRef<Itinerary | null>(null);
   const cb = useRef(props);
   cb.current = props;
 
@@ -156,11 +157,12 @@ export function MapView(props: Props) {
     legMarkers.current.forEach((m) => m.remove());
     legMarkers.current = [];
     if (!itinerary) {
+      fitted.current = null;
       setData(map, 'walk', EMPTY_FC);
       setData(map, 'ride', EMPTY_FC);
       return;
     }
-    const geo = itineraryToGeo(itinerary);
+    const geo = itineraryToGeo(itinerary, routeShapes);
     setData(map, 'walk', geo.walk);
     setData(map, 'ride', geo.ride);
     for (const f of geo.points.features) {
@@ -174,8 +176,11 @@ export function MapView(props: Props) {
           .addTo(map),
       );
     }
-    if (geo.bounds) map.fitBounds(geo.bounds, { padding: padding(), maxZoom: 16, duration: 700 });
-  }, [itinerary, ready]);
+    if (geo.bounds && fitted.current !== itinerary) {
+      fitted.current = itinerary;
+      map.fitBounds(geo.bounds, { padding: padding(), maxZoom: 16, duration: 700 });
+    }
+  }, [itinerary, routeShapes, ready]);
 
   useEffect(() => {
     const map = mapRef.current;

@@ -1,3 +1,4 @@
+import { snapRideToShape } from '@smartroute/core';
 import type { Itinerary, RideLeg, Route } from '@smartroute/core/types';
 
 type Coord = [number, number];
@@ -26,7 +27,8 @@ const pt = (c: Coord, props: GeoJSON.GeoJsonProperties): GeoJSON.Feature => ({
  * Qeyd: avtobus hissəsi minmə və düşmə arasındakı dayanacaqları birləşdirən xətdir
  * (dayanacaqlar arası düz xətt). Real yol xətti ayrıca, solğun rəngdə göstərilir.
  */
-export function itineraryToGeo(it: Itinerary): ItineraryGeo {
+export function itineraryToGeo(it: Itinerary, routes: Route[] = []): ItineraryGeo {
+  const shapeOf = new Map(routes.map((r) => [r.id, r.shape]));
   const walk: GeoJSON.Feature[] = [];
   const ride: GeoJSON.Feature[] = [];
   const points: GeoJSON.Feature[] = [];
@@ -41,7 +43,8 @@ export function itineraryToGeo(it: Itinerary): ItineraryGeo {
       all.push(a, b);
       return;
     }
-    const coords = leg.stops.map((s): Coord => [s.lon, s.lat]);
+    // real yol xətti yüklənibsə, avtobus xətti yol boyunca çəkilir; yoxdursa dayanacaqlar arası düz xətt
+    const coords = snapRideToShape(shapeOf.get(leg.routeId), leg.stops).map((s): Coord => [s.lon, s.lat]);
     rideNo += 1;
     ride.push(line(coords, { ref: leg.routeRef, idx: rideNo }));
     all.push(...coords);

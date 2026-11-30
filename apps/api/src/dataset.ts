@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { TransitIndex, type Network } from '@smartroute/core';
+import { parseSchedules, type ScheduleTable } from './schedule';
 
 export interface NetworkChanges {
   generatedAt: string;
@@ -14,6 +15,8 @@ export interface Dataset {
   index: TransitIndex;
   changes: NetworkChanges | null;
   routeById: Map<string, Network['routes'][number]>;
+  /** Mənbəsi göstərilmiş rəsmi cədvəl; boşdursa heç bir planlaşdırılmış vaxt göstərilmir */
+  schedules?: ScheduleTable;
 }
 
 async function readJson<T>(path: string): Promise<T | null> {
@@ -26,11 +29,17 @@ async function readJson<T>(path: string): Promise<T | null> {
 }
 
 /** Dataset yoxdursa null qaytarır — API bu halda 503 ilə açıq izah verir. */
-export async function loadDataset(networkPath: string, changesPath: string): Promise<Dataset | null> {
+export async function loadDataset(
+  networkPath: string,
+  changesPath: string,
+  schedulesPath?: string,
+): Promise<Dataset | null> {
   const network = await readJson<Network>(networkPath);
   if (!network) return null;
   const changes = await readJson<NetworkChanges>(changesPath);
+  const schedules = schedulesPath ? parseSchedules(await readJson<unknown>(schedulesPath)) : {};
   return {
+    schedules,
     network,
     index: new TransitIndex(network),
     changes,

@@ -752,3 +752,7 @@
 .rcard {
   min-width: 0;
 }
+.srow__sched {
+  font-size: 13px;
+  margin: 2px 0;
+}

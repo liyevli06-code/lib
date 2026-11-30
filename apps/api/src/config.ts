@@ -5,6 +5,7 @@ export interface Config {
   host: string;
   datasetPath: string;
   changesPath: string;
+  schedulesPath: string;
   corsOrigin: string[] | boolean;
   /** Photon (əsas) və Nominatim (ehtiyat) ünvanları; istifadə siyasəti identifikasiya edən User-Agent tələb edir */
   photonUrl: string;
@@ -20,6 +21,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     host: env.HOST ?? '0.0.0.0',
     datasetPath,
     changesPath: env.CHANGES_PATH ?? datasetPath.replace(/network\.json$/, 'changes.json'),
+    schedulesPath: env.SCHEDULES_PATH ?? datasetPath.replace(/network\.json$/, 'schedules.json'),
     corsOrigin: env.CORS_ORIGIN ? env.CORS_ORIGIN.split(',') : true,
     photonUrl: env.PHOTON_URL ?? 'https://photon.komoot.io',
     nominatimUrl: env.NOMINATIM_URL ?? 'https://nominatim.openstreetmap.org',

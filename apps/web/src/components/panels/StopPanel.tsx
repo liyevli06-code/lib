@@ -83,7 +83,9 @@ export function StopPanel({ stopId, favorite, onToggleFav, onClose, onRouteFrom,
             <p className="muted">Bu dayanacaq üçün cədvəl məlumatı yoxdur.</p>
           )}
           <ul className="srow-list">
-            {data.routes.map((r) => (
+            {data.routes.map((r) => {
+              const sch = data.arrivals.scheduled.find((x) => x.routeId === r.id);
+              return (
               <li key={r.id} className="srow">
                 <button type="button" className="route-badge" onClick={() => onOpenRoute(r.id)} aria-label={`${r.ref} nömrəli marşrut`}>
                   {r.ref}
@@ -92,6 +94,20 @@ export function StopPanel({ stopId, favorite, onToggleFav, onClose, onRouteFrom,
                   <p className="srow__dir">
                     {r.isTerminal ? 'Son dayanacaq' : <>→ {r.terminalStop}</>}
                   </p>
+                  {sch?.nextPasses && sch.nextPasses.length > 0 && !r.isTerminal ? (
+                    <p className="srow__sched">
+                      Planlaşdırılmış: <b>{sch.nextPasses.join(' · ')}</b>{' '}
+                      <span className="flag flag--estimate" title="Cədvəldəki çıxış saatına yol vaxtı əlavə edilib">təxmini</span>
+                      {sch.timetableSource && (
+                        <>
+                          {' '}
+                          <a href={sch.timetableSource} target="_blank" rel="noreferrer">mənbə</a>
+                        </>
+                      )}
+                    </p>
+                  ) : (
+                    <p className="muted srow__meta">Planlaşdırılmış vaxt: məlumat yoxdur</p>
+                  )}
                   <p className="muted srow__meta">
                     {r.nextStop ? `Növbəti: ${r.nextStop}` : 'Bu dayanacaqdan sonra yol yoxdur'}
                     {' · '}
@@ -100,7 +116,8 @@ export function StopPanel({ stopId, favorite, onToggleFav, onClose, onRouteFrom,
                   </p>
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </>
       )}

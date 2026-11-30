@@ -94,7 +94,14 @@ export interface StopDetail {
   routes: StopRoute[];
   arrivals: {
     realtime: { available: boolean; reason?: string };
-    scheduled: { routeId: string; ref: string; intervalMin: number | null; openingHours: string | null }[];
+    scheduled: {
+      routeId: string;
+      ref: string;
+      intervalMin: number | null;
+      openingHours: string | null;
+      nextPasses: string[] | null;
+      timetableSource: string | null;
+    }[];
     scheduleAvailable: boolean;
   };
 }

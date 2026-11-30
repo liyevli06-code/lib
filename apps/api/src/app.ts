@@ -7,6 +7,7 @@ import type { Config } from './config';
 import type { Dataset } from './dataset';
 import type { PlacesService } from './places/service';
 import type { RealtimeProvider } from './realtime';
+import { bakuMinutesNow, nextPasses } from './schedule';
 
 export interface AppDeps {
   config: Config;
@@ -137,21 +138,36 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     };
   });
 
+  const BUS_M_PER_MIN = (18 * 1000) / 60;
   const arrivalsFor = async (si: number) => {
-    const routes = dataset!.index.stopRoutes[si].map(([r]) => dataset!.index.routes[r]);
-    const rt = await realtime.vehiclesForRoute(routes[0]?.id ?? '');
+    const { index } = dataset!;
+    const entries = index.stopRoutes[si].map(([r, pos]) => ({ r, pos, route: index.routes[r] }));
+    const rt = await realtime.vehiclesForRoute(entries[0]?.route.id ?? '');
+    const nowMin = bakuMinutesNow();
+    const table = dataset!.schedules ?? {};
+    const scheduled = entries.map(({ r, pos, route }) => {
+      const entry = table[route.ref];
+      // ilk dayanacaqdan bu dayanacağa təxmini yol vaxtı (cədvəl çıxış saatlarına əlavə olunur)
+      const offsetMin = (index.routeCum[r][pos] * index.cfg.rideDetourFactor) / BUS_M_PER_MIN;
+      return {
+        routeId: route.id,
+        ref: route.ref,
+        intervalMin: route.schedule.intervalMin,
+        openingHours: route.schedule.openingHours,
+        // yalnız mənbəsi göstərilmiş rəsmi cədvəl varsa; yoxdursa null ("məlumat yoxdur")
+        nextPasses: entry ? nextPasses(entry, offsetMin, nowMin) : null,
+        timetableSource: entry?.source ?? null,
+      };
+    });
     return {
       // Canlı gəlişlər: yalnız real mənbə qoşulduqda. Planlaşdırılmış məlumat heç vaxt canlı kimi göstərilmir.
       realtime: rt.available
         ? { available: true as const }
         : { available: false as const, reason: 'Canlı gəliş vaxtı haqqında məlumat yoxdur: rəsmi real vaxt mənbəyi qoşulmayıb.' },
-      scheduled: routes.map((r) => ({
-        routeId: r.id,
-        ref: r.ref,
-        intervalMin: r.schedule.intervalMin,
-        openingHours: r.schedule.openingHours,
-      })),
-      scheduleAvailable: routes.some((r) => r.schedule.intervalMin !== null || r.schedule.openingHours !== null),
+      scheduled,
+      scheduleAvailable: scheduled.some(
+        (x) => x.nextPasses !== null || x.intervalMin !== null || x.openingHours !== null,
+      ),
     };
   };
 

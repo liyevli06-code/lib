@@ -1,0 +1,4 @@
+{
+  "_comment": "Yalnız rəsmi/yoxlanıla bilən cədvəl. Açar: avtobus nömrəsi. 'times' (marşrutun ilk dayanacağından çıxış saatları) və ya 'first'+'last'+'headwayMin'. Mənbə URL-i (source) məcburidir. Boş qalırsa, dayanacaq panelində 'cədvəl məlumatı yoxdur' göstərilir; vaxt uydurulmur.",
+  "routes": {}
+}

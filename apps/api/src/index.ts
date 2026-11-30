@@ -7,7 +7,7 @@ import { PlacesService } from './places/service';
 import { NoRealtimeProvider } from './realtime';
 
 const config = loadConfig();
-const dataset = await loadDataset(config.datasetPath, config.changesPath);
+const dataset = await loadDataset(config.datasetPath, config.changesPath, config.schedulesPath);
 
 if (!dataset) {
   console.warn(

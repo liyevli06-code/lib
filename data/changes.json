@@ -1,7 +1,13 @@
 {
-  "generatedAt": "2026-11-28T23:40:30.773Z",
-  "previousGeneratedAt": null,
+  "generatedAt": "2026-11-30T13:05:35.502Z",
+  "previousGeneratedAt": "2026-11-28T23:40:30.773Z",
   "added": [],
   "removed": [],
-  "changed": []
+  "changed": [
+    {
+      "id": "r21233102",
+      "ref": "93",
+      "reason": "Dayanacaqlar siyahısı dəyişib"
+    }
+  ]
 }

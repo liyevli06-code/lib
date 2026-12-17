@@ -19,11 +19,30 @@ export function NearbyStops({ center, items, onLoaded, onFocusStop }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const load = async (c: { lat: number; lon: number }) => {
+  const [info, setInfo] = useState<string | null>(null);
+
+  /** Əvvəl 600 m, tapılmasa 1,5 km və 3 km: ən yaxın dayanacağı və məsafəni dürüst göstərir. */
+  const load = async (c: { lat: number; lon: number; accuracy?: number | null }) => {
     setBusy(true);
     setError(null);
+    setInfo(null);
     try {
-      onLoaded(await api.nearby(c.lat, c.lon, 600), c);
+      let found: NearbyStop[] = [];
+      let used = 600;
+      for (const r of [600, 1500, 3000]) {
+        used = r;
+        found = await api.nearby(c.lat, c.lon, r);
+        if (found.length > 0) break;
+      }
+      const where = `Yeriniz: ${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}${c.accuracy ? ` (±${Math.round(c.accuracy)} m)` : ''}.`;
+      if (found.length === 0) {
+        setInfo(`${where} 3 km daxilində məlumat bazasında dayanacaq tapılmadı — yer Bakıdan kənardadır və ya GPS yanlışdır.`);
+      } else if (used > 600) {
+        setInfo(`${where} 600 m daxilində dayanacaq yoxdur; ən yaxın dayanacaq ${found[0].distM} m məsafədədir.`);
+      } else if (c.accuracy && c.accuracy > 300) {
+        setInfo(`${where} GPS dəqiqliyi aşağıdır — yer təxminidir.`);
+      }
+      onLoaded(found, c);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Dayanacaqlar yüklənmədi.');
     } finally {
@@ -52,9 +71,7 @@ export function NearbyStops({ center, items, onLoaded, onFocusStop }: Props) {
         )}
       </div>
       {(error || geo.error) && <Notice tone="error">{error ?? geo.error}</Notice>}
-      {items && items.length === 0 && (
-        <Notice tone="warn">600 m daxilində məlumat bazasında dayanacaq tapılmadı.</Notice>
-      )}
+      {info && <Notice tone="warn">{info}</Notice>}
       {items && items.length > 0 && (
         <ul className="stoplist">
           {items.map((n) => (

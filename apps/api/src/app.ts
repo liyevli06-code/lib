@@ -34,7 +34,7 @@ const routeBody = z.object({
 const nearbyQuery = z.object({
   lat: z.coerce.number().min(-90).max(90),
   lon: z.coerce.number().min(-180).max(180),
-  radius: z.coerce.number().min(50).max(1500).default(500),
+  radius: z.coerce.number().min(50).max(3000).default(500),
 });
 
 const inArea = (p: { lat: number; lon: number }) =>

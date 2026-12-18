@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path';
 import type { Network } from '@smartroute/core';
 import { buildNetwork, validateFares, type FareTable } from './build-network';
 import { diffNetworks } from './diff';
+import { assertPlausible } from './sanity';
 import { fetchOverpass, type OverpassResponse } from './overpass';
 
 /**
@@ -44,6 +45,7 @@ async function main() {
   }
 
   const previous = await readJson<Network>(outPath);
+  if (!process.argv.includes('--force')) assertPlausible(previous, network);
   const changes = diffNetworks(previous, network);
 
   await mkdir(dirname(outPath), { recursive: true });

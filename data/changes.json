@@ -1,45 +1,155 @@
 {
-  "generatedAt": "2026-12-07T12:50:23.476Z",
-  "previousGeneratedAt": "2026-11-30T13:05:35.502Z",
+  "generatedAt": "2026-12-21T10:13:01.264Z",
+  "previousGeneratedAt": "2026-12-07T12:50:23.476Z",
   "added": [
     {
-      "id": "r22784988",
-      "ref": "213"
+      "id": "r22915715",
+      "ref": "21"
     },
     {
-      "id": "r22784989",
-      "ref": "213"
+      "id": "r22915716",
+      "ref": "21"
     },
     {
-      "id": "r22785184",
-      "ref": "186"
+      "id": "r22915791",
+      "ref": "42"
     },
     {
-      "id": "r22785185",
-      "ref": "186"
+      "id": "r22915792",
+      "ref": "42"
     },
     {
-      "id": "r22785352",
-      "ref": "163"
+      "id": "r22921086",
+      "ref": "27"
     },
     {
-      "id": "r22785353",
-      "ref": "163"
+      "id": "r22921087",
+      "ref": "27"
     },
     {
-      "id": "r22787669",
-      "ref": "166"
+      "id": "r22931633",
+      "ref": "33"
     },
     {
-      "id": "r22787670",
-      "ref": "166"
+      "id": "r22931634",
+      "ref": "33"
+    },
+    {
+      "id": "r22939870",
+      "ref": "30"
+    },
+    {
+      "id": "r22939871",
+      "ref": "30"
+    },
+    {
+      "id": "r22942533",
+      "ref": "55"
+    },
+    {
+      "id": "r22942534",
+      "ref": "55"
+    },
+    {
+      "id": "r22976628",
+      "ref": "111"
+    },
+    {
+      "id": "r22976629",
+      "ref": "111"
+    },
+    {
+      "id": "r23055301",
+      "ref": "140A"
+    },
+    {
+      "id": "r23055302",
+      "ref": "140A"
+    },
+    {
+      "id": "r23094118",
+      "ref": "M9"
+    },
+    {
+      "id": "r23094119",
+      "ref": "M9"
+    },
+    {
+      "id": "r23126499",
+      "ref": "210"
+    },
+    {
+      "id": "r23126596",
+      "ref": "210"
+    },
+    {
+      "id": "r23128513",
+      "ref": "215"
+    },
+    {
+      "id": "r23128524",
+      "ref": "215"
+    },
+    {
+      "id": "r23129924",
+      "ref": "105"
+    },
+    {
+      "id": "r23129925",
+      "ref": "105"
+    },
+    {
+      "id": "r23130988",
+      "ref": "216"
+    },
+    {
+      "id": "r23130989",
+      "ref": "216"
+    },
+    {
+      "id": "r23134393",
+      "ref": "148"
+    },
+    {
+      "id": "r23134394",
+      "ref": "148"
     }
   ],
   "removed": [],
   "changed": [
     {
-      "id": "r21214490",
-      "ref": "2",
+      "id": "r12537802",
+      "ref": "88",
+      "reason": "Dayanacaqlar siyahısı dəyişib"
+    },
+    {
+      "id": "r12540975",
+      "ref": "13",
+      "reason": "Dayanacaqlar siyahısı dəyişib"
+    },
+    {
+      "id": "r17027881",
+      "ref": "51",
+      "reason": "Dayanacaqlar siyahısı dəyişib"
+    },
+    {
+      "id": "r17445842",
+      "ref": "184",
+      "reason": "Dayanacaqlar siyahısı dəyişib"
+    },
+    {
+      "id": "r21209380",
+      "ref": "7B",
+      "reason": "Dayanacaqlar siyahısı dəyişib"
+    },
+    {
+      "id": "r21212907",
+      "ref": "14",
+      "reason": "Dayanacaqlar siyahısı dəyişib"
+    },
+    {
+      "id": "r21213101",
+      "ref": "29",
       "reason": "Dayanacaqlar siyahısı dəyişib"
     },
     {
@@ -48,23 +158,43 @@
       "reason": "Dayanacaqlar siyahısı dəyişib"
     },
     {
-      "id": "r21223542",
-      "ref": "33",
+      "id": "r21223175",
+      "ref": "7A",
       "reason": "Dayanacaqlar siyahısı dəyişib"
     },
     {
-      "id": "r21223552",
-      "ref": "33",
+      "id": "r21223759",
+      "ref": "96",
       "reason": "Dayanacaqlar siyahısı dəyişib"
     },
     {
-      "id": "r21299815",
-      "ref": "114A",
+      "id": "r21227457",
+      "ref": "199",
       "reason": "Dayanacaqlar siyahısı dəyişib"
     },
     {
-      "id": "r21300014",
-      "ref": "158",
+      "id": "r21227515",
+      "ref": "96",
+      "reason": "Dayanacaqlar siyahısı dəyişib"
+    },
+    {
+      "id": "r21253237",
+      "ref": "91",
+      "reason": "Dayanacaqlar siyahısı dəyişib"
+    },
+    {
+      "id": "r21292447",
+      "ref": "125",
+      "reason": "Dayanacaqlar siyahısı dəyişib"
+    },
+    {
+      "id": "r21292609",
+      "ref": "125",
+      "reason": "Dayanacaqlar siyahısı dəyişib"
+    },
+    {
+      "id": "r21294603",
+      "ref": "51",
       "reason": "Dayanacaqlar siyahısı dəyişib"
     },
     {
@@ -73,58 +203,88 @@
       "reason": "Dayanacaqlar siyahısı dəyişib"
     },
     {
-      "id": "r21322384",
-      "ref": "551",
-      "reason": "Dayanacaqlar siyahısı dəyişib"
-    },
-    {
       "id": "r21322450",
       "ref": "130",
       "reason": "Dayanacaqlar siyahısı dəyişib"
     },
     {
-      "id": "r21472602",
-      "ref": "114B",
+      "id": "r21369772",
+      "ref": "508",
       "reason": "Dayanacaqlar siyahısı dəyişib"
     },
     {
-      "id": "r21483847",
-      "ref": "102",
+      "id": "r21420229",
+      "ref": "55",
       "reason": "Dayanacaqlar siyahısı dəyişib"
     },
     {
-      "id": "r21484886",
-      "ref": "102",
+      "id": "r21420282",
+      "ref": "55",
       "reason": "Dayanacaqlar siyahısı dəyişib"
     },
     {
-      "id": "r21491662",
-      "ref": "170",
+      "id": "r21421886",
+      "ref": "40",
       "reason": "Dayanacaqlar siyahısı dəyişib"
     },
     {
-      "id": "r21789715",
-      "ref": "156",
+      "id": "r21446780",
+      "ref": "36",
       "reason": "Dayanacaqlar siyahısı dəyişib"
     },
     {
-      "id": "r21950449",
-      "ref": "567",
+      "id": "r21447756",
+      "ref": "206",
       "reason": "Dayanacaqlar siyahısı dəyişib"
     },
     {
-      "id": "r21952316",
-      "ref": "553",
+      "id": "r21450290",
+      "ref": "206",
       "reason": "Dayanacaqlar siyahısı dəyişib"
     },
     {
-      "id": "r22167528",
-      "ref": "159",
+      "id": "r21530078",
+      "ref": "78",
       "reason": "Dayanacaqlar siyahısı dəyişib"
     },
     {
-      "id": "r22168734",
-      "ref": "156A",
+      "id": "r21534577",
+      "ref": "120",
+      "reason": "Dayanacaqlar siyahısı dəyişib"
+    },
+    {
+      "id": "r21781950",
+      "ref": "70",
+      "reason": "Dayanacaqlar siyahısı dəyişib"
+    },
+    {
+      "id": "r21862712",
+      "ref": "214",
+      "reason": "Dayanacaqlar siyahısı dəyişib"
+    },
+    {
+      "id": "r21914588",
+      "ref": "15",
+      "reason": "Dayanacaqlar siyahısı dəyişib"
+    },
+    {
+      "id": "r21955515",
+      "ref": "20A",
+      "reason": "Dayanacaqlar siyahısı dəyişib"
+    },
+    {
+      "id": "r21996421",
+      "ref": "118B",
+      "reason": "Dayanacaqlar siyahısı dəyişib"
+    },
+    {
+      "id": "r21996422",
+      "ref": "118B",
+      "reason": "Dayanacaqlar siyahısı dəyişib"
+    },
+    {
+      "id": "r22106020",
+      "ref": "132",
       "reason": "Dayanacaqlar siyahısı dəyişib"
     },
     {
@@ -133,8 +293,23 @@
       "reason": "Dayanacaqlar siyahısı dəyişib"
     },
     {
-      "id": "r22172007",
-      "ref": "155",
+      "id": "r22275087",
+      "ref": "161",
+      "reason": "Dayanacaqlar siyahısı dəyişib"
+    },
+    {
+      "id": "r22287175",
+      "ref": "103",
+      "reason": "Dayanacaqlar siyahısı dəyişib"
+    },
+    {
+      "id": "r22289322",
+      "ref": "185",
+      "reason": "Dayanacaqlar siyahısı dəyişib"
+    },
+    {
+      "id": "r22785185",
+      "ref": "186",
       "reason": "Dayanacaqlar siyahısı dəyişib"
     }
   ]
